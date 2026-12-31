@@ -3,7 +3,10 @@ use std::collections::{BTreeMap, HashMap};
 use wmi::{COMLibrary, Variant, WMIConnection};
 
 #[derive(Serialize)]
-pub struct Section { rows: Vec<HashMap<String, Variant>>, error: Option<String> }
+pub struct Section {
+    pub rows: Vec<HashMap<String, Variant>>,
+    pub error: Option<String>,
+}
 
 const CIM: &str = "ROOT\\CIMV2";
 const WMI: &str = "ROOT\\WMI";
@@ -27,14 +30,21 @@ const QUERIES: &[(&str, &str, &str)] = &[
 ];
 
 pub fn run() -> Result<BTreeMap<&'static str, Section>, String> {
-    let com = COMLibrary::new().map_err(|e| e.to_string())?;
-    Ok(QUERIES.iter().map(|&(key, ns, q)| {
-        let result = WMIConnection::with_namespace_path(ns, com)
-            .and_then(|c| c.raw_query::<HashMap<String, Variant>>(q));
-        let section = match result {
+    let mut out = BTreeMap::new();
+
+    for &(key, ns, q) in QUERIES {
+        let section = match COMLibrary::new()
+            .and_then(|com| WMIConnection::with_namespace_path(ns, com.into()))
+            .and_then(|conn| conn.raw_query::<HashMap<String, Variant>>(q))
+        {
             Ok(rows) => Section { rows, error: None },
-            Err(e) => Section { rows: vec![], error: Some(e.to_string()) },
+            Err(e) => Section {
+                rows: vec![],
+                error: Some(e.to_string()),
+            },
         };
-        (key, section)
-    }).collect())
+        out.insert(key, section);
+    }
+
+    Ok(out)
 }
