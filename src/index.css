@@ -1,0 +1,8 @@
+@import "tailwindcss";
+body{background:#03070d;color:#cfeee8;font-family:Bahnschrift,"Segoe UI",sans-serif}
+button{border:1px solid #19e6d0;padding:.4rem .9rem;cursor:pointer}button:hover,button:focus-visible{background:#19e6d033}button:disabled{opacity:.4}
+.PASS{color:#39ff88}.WARNING{color:#ffc247}.CRITICAL{color:#ff4d6d}.MANUAL{color:#41d9ff}.UNAVAILABLE{color:#8a9bb0}
+.beam{height:2px;background:#39ff88;box-shadow:0 0 18px 4px #39ff88;animation:beam 1.6s ease-in-out infinite alternate}
+@keyframes beam{to{transform:translateY(90px)}}
+@media(prefers-reduced-motion:reduce){.beam{animation:none}}
+@media print{body{background:#fff;color:#000}button{display:none}}
